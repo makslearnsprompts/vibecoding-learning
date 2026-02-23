@@ -60,7 +60,7 @@ export default function Leaderboard() {
           e.currentTarget.style.background = 'rgba(255,255,255,0.07)';
         }}
       >
-        \u2715
+        &#x2715;
       </button>
 
       <div style={{ textAlign: 'center', marginBottom: 24 }}>

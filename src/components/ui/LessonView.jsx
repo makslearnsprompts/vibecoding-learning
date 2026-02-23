@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '../../store';
 import { planets } from '../../data/planets';
@@ -200,7 +200,7 @@ function QuizSection({ question, options, correctIndex }) {
                 flexShrink: 0,
                 background: answered && isCorrect ? 'rgba(74,222,128,0.15)' : 'transparent',
               }}>
-                {answered && isCorrect ? '✓' : answered && isSelected ? '✕' : String.fromCharCode(65 + i)}
+                {answered && isCorrect ? '\u2713' : answered && isSelected ? '\u2715' : String.fromCharCode(65 + i)}
               </span>
               {opt}
             </button>
@@ -313,7 +313,7 @@ export default function LessonView() {
           onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; }}
           onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.06)'; }}
         >
-          ← Back to Solar System
+          &larr; Back to Solar System
         </button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div
@@ -397,7 +397,7 @@ export default function LessonView() {
                   flexShrink: 0,
                   color: lDone ? '#fff' : isCurrent ? planet.color : 'rgba(255,255,255,0.3)',
                 }}>
-                  {lDone ? '✓' : (i + 1)}
+                  {lDone ? '\u2713' : (i + 1)}
                 </div>
                 <span style={{
                   fontSize: '0.78rem',
@@ -455,7 +455,7 @@ export default function LessonView() {
                       textTransform: 'uppercase',
                       letterSpacing: '0.08em',
                     }}>
-                      ✓ Completed
+                      &#x2713; Completed
                     </span>
                   )}
                 </div>
@@ -506,7 +506,7 @@ export default function LessonView() {
                 e.currentTarget.style.background = 'rgba(255,255,255,0.06)';
               }}
             >
-              ← Previous
+              &larr; Previous
             </button>
 
             {done ? (
@@ -525,7 +525,7 @@ export default function LessonView() {
                     fontFamily: 'Inter, sans-serif',
                   }}
                 >
-                  ✓ Return to Solar System
+                  &#x2713; Return to Solar System
                 </button>
               ) : (
                 <button
@@ -542,7 +542,7 @@ export default function LessonView() {
                     fontFamily: 'Inter, sans-serif',
                   }}
                 >
-                  Next Lesson →
+                  Next Lesson &rarr;
                 </button>
               )
             ) : (
@@ -563,7 +563,7 @@ export default function LessonView() {
                 onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.85'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
               >
-                {isLastLesson ? 'Complete Mission' : 'Complete & Next →'}
+                {isLastLesson ? 'Complete Mission' : 'Complete & Next \u2192'}
               </button>
             )}
           </div>

@@ -29,10 +29,7 @@ export default function SolarSystem() {
       {planets.map((planet) => (
         <group key={planet.id}>
           <Planet data={planet} />
-          <OrbitRing
-            radius={planet.orbitRadius}
-            color={planet.color}
-          />
+          <OrbitRing radius={planet.orbitRadius} />
         </group>
       ))}
 

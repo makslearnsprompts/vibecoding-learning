@@ -26,7 +26,7 @@ void main() {
 }
 `;
 
-export default function Atmosphere({ radius, color = '#4488ff', intensity = 0.7, power = 2.0, scale = 1.06 }) {
+export default function Atmosphere({ radius, color = '#4488ff', intensity = 0.7, power = 3.0, scale = 1.15 }) {
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({

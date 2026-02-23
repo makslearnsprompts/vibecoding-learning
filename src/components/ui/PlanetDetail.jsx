@@ -12,12 +12,22 @@ const glassStyle = {
 export default function PlanetDetail() {
   const selectedPlanet = useStore((s) => s.selectedPlanet);
   const clearSelection = useStore((s) => s.clearSelection);
+  const openLessonView = useStore((s) => s.openLessonView);
+  const isLessonCompleted = useStore((s) => s.isLessonCompleted);
+  const getPlanetProgress = useStore((s) => s.getPlanetProgress);
   const planet = planets.find((p) => p.id === selectedPlanet);
 
   if (!planet) return null;
 
-  const lessonCount = planet.lessons.length;
-  const totalXp = planet.totalXp || planet.lessons.reduce((sum, l) => sum + (l.xp || 0), 0);
+  const progress = getPlanetProgress(planet.id);
+  const completedCount = planet.lessons.filter((l) =>
+    isLessonCompleted(planet.id, l.id),
+  ).length;
+
+  const firstIncomplete = planet.lessons.find(
+    (l) => !isLessonCompleted(planet.id, l.id),
+  );
+  const startLessonId = firstIncomplete ? firstIncomplete.id : planet.lessons[0].id;
 
   return (
     <motion.div
@@ -66,7 +76,7 @@ export default function PlanetDetail() {
           e.currentTarget.style.background = 'rgba(255,255,255,0.07)';
         }}
       >
-        {'\u2715'}
+        &#x2715;
       </button>
 
       <div
@@ -122,26 +132,72 @@ export default function PlanetDetail() {
         {planet.description}
       </p>
 
-      {/* Summary stats */}
-      <div
-        style={{
-          display: 'flex',
-          gap: 16,
-          marginBottom: 24,
-          padding: '12px 14px',
-          borderRadius: 10,
-          background: 'rgba(255,255,255,0.03)',
-        }}
-      >
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>{lessonCount}</div>
-          <div style={{ fontSize: '0.6rem', opacity: 0.4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Lessons</div>
+      {/* Progress */}
+      <div style={{ marginBottom: 26 }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontSize: '0.7rem',
+            marginBottom: 8,
+          }}
+        >
+          <span style={{ opacity: 0.5 }}>
+            {completedCount}/{planet.lessons.length} lessons
+          </span>
+          <span style={{ opacity: 0.7, fontWeight: 600 }}>{progress}%</span>
         </div>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>{totalXp}</div>
-          <div style={{ fontSize: '0.6rem', opacity: 0.4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total XP</div>
+        <div
+          style={{
+            height: 4,
+            borderRadius: 2,
+            background: 'rgba(255,255,255,0.08)',
+            overflow: 'hidden',
+          }}
+        >
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: `${progress}%` }}
+            transition={{ duration: 0.8, ease: 'easeOut', delay: 0.3 }}
+            style={{
+              height: '100%',
+              borderRadius: 2,
+              background: `linear-gradient(90deg, ${planet.color}, ${planet.emissive})`,
+            }}
+          />
         </div>
       </div>
+
+      {/* Start / Continue button */}
+      <motion.button
+        initial={{ y: 8, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.2 }}
+        onClick={() => openLessonView(planet.id, startLessonId)}
+        style={{
+          width: '100%',
+          padding: '12px 0',
+          borderRadius: 10,
+          border: '1px solid rgba(255,255,255,0.1)',
+          background: `linear-gradient(135deg, ${planet.color}, ${planet.emissive})`,
+          color: '#fff',
+          fontSize: '0.88rem',
+          fontWeight: 600,
+          cursor: 'pointer',
+          fontFamily: 'Inter, sans-serif',
+          letterSpacing: '0.02em',
+          marginBottom: 24,
+          transition: 'opacity 0.15s',
+        }}
+        onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.85'; }}
+        onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
+      >
+        {completedCount === 0
+          ? 'Start Mission'
+          : completedCount === planet.lessons.length
+            ? 'Review Lessons'
+            : 'Continue Mission'}
+      </motion.button>
 
       {/* Lessons */}
       <div
@@ -157,69 +213,59 @@ export default function PlanetDetail() {
         Lessons
       </div>
 
-      {planet.lessons.map((lesson, i) => (
-        <motion.div
-          key={lesson.id || i}
-          initial={{ x: 24, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ delay: 0.08 * i + 0.25 }}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            padding: '11px 0',
-            borderBottom:
-              i < planet.lessons.length - 1
-                ? '1px solid rgba(255,255,255,0.04)'
-                : 'none',
-          }}
-        >
-          <div
+      {planet.lessons.map((lesson, i) => {
+        const done = isLessonCompleted(planet.id, lesson.id);
+        return (
+          <motion.div
+            key={lesson.id}
+            initial={{ x: 24, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ delay: 0.08 * i + 0.25 }}
+            onClick={() => openLessonView(planet.id, lesson.id)}
             style={{
-              width: 22,
-              height: 22,
-              borderRadius: '50%',
-              border: '1.5px solid rgba(255,255,255,0.12)',
-              background: 'transparent',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '0.6rem',
-              flexShrink: 0,
-              color: 'rgba(255,255,255,0.3)',
-              fontWeight: 600,
+              gap: 12,
+              padding: '11px 0',
+              borderBottom:
+                i < planet.lessons.length - 1
+                  ? '1px solid rgba(255,255,255,0.04)'
+                  : 'none',
+              cursor: 'pointer',
             }}
           >
-            {i + 1}
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
             <div
               style={{
+                width: 20,
+                height: 20,
+                borderRadius: '50%',
+                border: done
+                  ? 'none'
+                  : '1.5px solid rgba(255,255,255,0.15)',
+                background: done ? planet.color : 'transparent',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '0.6rem',
+                flexShrink: 0,
+                color: done ? '#fff' : 'rgba(255,255,255,0.25)',
+                fontWeight: 700,
+              }}
+            >
+              {done ? '\u2713' : (i + 1)}
+            </div>
+            <span
+              style={{
                 fontSize: '0.82rem',
-                opacity: 0.8,
-                fontWeight: 400,
+                opacity: done ? 1 : 0.55,
+                fontWeight: done ? 500 : 400,
               }}
             >
               {lesson.title}
-            </div>
-            <div
-              style={{
-                fontSize: '0.65rem',
-                opacity: 0.35,
-                marginTop: 2,
-                display: 'flex',
-                gap: 8,
-              }}
-            >
-              {lesson.duration && <span>{lesson.duration}</span>}
-              {lesson.xp && <span>{lesson.xp} XP</span>}
-              {lesson.type && (
-                <span style={{ textTransform: 'capitalize' }}>{lesson.type}</span>
-              )}
-            </div>
-          </div>
-        </motion.div>
-      ))}
+            </span>
+          </motion.div>
+        );
+      })}
     </motion.div>
   );
 }

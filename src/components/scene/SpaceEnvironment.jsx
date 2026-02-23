@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Stars } from '@react-three/drei';
 
 function SpaceDust() {
-  const count = 150;
+  const count = 400;
   const meshRef = useRef();
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
@@ -64,7 +64,7 @@ function MilkyWaySphere() {
 
   return (
     <mesh scale={[-1, 1, 1]}>
-      <sphereGeometry args={[180, 32, 32]} />
+      <sphereGeometry args={[180, 64, 64]} />
       <meshBasicMaterial
         map={texture}
         side={THREE.BackSide}
@@ -83,7 +83,7 @@ export default function SpaceEnvironment() {
       <Stars
         radius={140}
         depth={60}
-        count={2000}
+        count={4000}
         factor={5}
         saturation={0.2}
         fade

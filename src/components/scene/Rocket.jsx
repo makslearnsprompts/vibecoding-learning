@@ -61,21 +61,18 @@ function ExhaustParticles({ active }) {
   );
 }
 
-const FLIGHT_DURATION = 3.0;
-
 export default function Rocket() {
   const groupRef = useRef();
   const flameRef = useRef();
   const lightRef = useRef();
   const timeRef = useRef(0);
 
-  useFrame(({ clock }, delta) => {
+  useFrame((_, delta) => {
     if (!groupRef.current) return;
 
     timeRef.current += delta * 0.3;
     const t = timeRef.current;
 
-    // Simple orbital animation around origin
     const radius = 25;
     const height = 5;
     const angle = t;
@@ -83,25 +80,22 @@ export default function Rocket() {
     groupRef.current.position.set(
       Math.cos(angle) * radius,
       Math.sin(t * 2) * height,
-      Math.sin(angle) * radius
+      Math.sin(angle) * radius,
     );
 
-    // Look in direction of travel
     const lookAhead = new THREE.Vector3(
       Math.cos(angle + 0.1) * radius,
       Math.sin((t + 0.05) * 2) * height,
-      Math.sin(angle + 0.1) * radius
+      Math.sin(angle + 0.1) * radius,
     );
     groupRef.current.lookAt(lookAhead);
 
-    // Animate flame
     if (flameRef.current) {
       const flicker = 0.7 + Math.random() * 0.3;
       flameRef.current.scale.setScalar(flicker);
       flameRef.current.visible = true;
     }
 
-    // Animate light
     if (lightRef.current) {
       lightRef.current.intensity = 4 + Math.sin(t * 10) * 2;
     }
@@ -111,11 +105,7 @@ export default function Rocket() {
     <group ref={groupRef} scale={0.55}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.1, 0.16, 0.7, 12]} />
-        <meshStandardMaterial
-          color="#e8e8e8"
-          metalness={0.95}
-          roughness={0.1}
-        />
+        <meshStandardMaterial color="#e8e8e8" metalness={0.95} roughness={0.1} />
       </mesh>
 
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.05]}>
@@ -151,30 +141,19 @@ export default function Rocket() {
           rotation={[0, 0, angle]}
         >
           <boxGeometry args={[0.02, 0.22, 0.2]} />
-          <meshStandardMaterial
-            color="#ff3333"
-            metalness={0.6}
-            roughness={0.4}
-          />
+          <meshStandardMaterial color="#ff3333" metalness={0.6} roughness={0.4} />
         </mesh>
       ))}
 
       <mesh position={[0, 0, 0.38]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.12, 0.08, 0.1, 12]} />
-        <meshStandardMaterial
-          color="#555555"
-          metalness={0.9}
-          roughness={0.2}
-        />
+        <meshStandardMaterial color="#555555" metalness={0.9} roughness={0.2} />
       </mesh>
 
       <group ref={flameRef} position={[0, 0, 0.5]}>
         <mesh>
           <sphereGeometry args={[0.1, 8, 8]} />
-          <meshBasicMaterial
-            color="#ffffff"
-            toneMapped={false}
-          />
+          <meshBasicMaterial color="#ffffff" toneMapped={false} />
         </mesh>
         <mesh scale={1.5}>
           <sphereGeometry args={[0.1, 8, 8]} />

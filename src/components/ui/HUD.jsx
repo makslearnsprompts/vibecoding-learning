@@ -78,7 +78,6 @@ export default function HUD() {
         )}
       </div>
 
-      {/* Controls hint */}
       <div
         style={{
           position: 'fixed',
