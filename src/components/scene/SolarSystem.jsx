@@ -1,12 +1,10 @@
-import { useMemo } from 'react';
+import { useState, useEffect, Component } from 'react';
 import {
   EffectComposer,
   Bloom,
   Vignette,
-  ChromaticAberration,
 } from '@react-three/postprocessing';
-import { BlendFunction } from 'postprocessing';
-import * as THREE from 'three';
+import { useThree } from '@react-three/fiber';
 import SpaceEnvironment from './SpaceEnvironment';
 import Sun from './Sun';
 import Planet from './Planet';
@@ -16,9 +14,50 @@ import Satellite from './Satellite';
 import GameCamera from './GameCamera';
 import { planets } from '../../data/planets';
 
-export default function SolarSystem() {
-  const chromaticOffset = useMemo(() => new THREE.Vector2(0.0004, 0.0004), []);
+class EffectsBoundary extends Component {
+  state = { failed: false };
 
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(err) {
+    console.warn('[PostProcessing] Effects disabled due to error:', err.message);
+  }
+
+  render() {
+    if (this.state.failed) return null;
+    return this.props.children;
+  }
+}
+
+function DeferredEffects() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const id = setTimeout(() => setReady(true), 500);
+    return () => clearTimeout(id);
+  }, []);
+
+  if (!ready) return null;
+
+  return (
+    <EffectsBoundary>
+      <EffectComposer multisampling={0}>
+        <Bloom
+          luminanceThreshold={0.6}
+          luminanceSmoothing={0.9}
+          intensity={1.0}
+          mipmapBlur
+          radius={0.4}
+        />
+        <Vignette eskil={false} offset={0.15} darkness={0.85} />
+      </EffectComposer>
+    </EffectsBoundary>
+  );
+}
+
+export default function SolarSystem() {
   return (
     <>
       <ambientLight intensity={0.12} color="#8899bb" />
@@ -37,22 +76,7 @@ export default function SolarSystem() {
       <Satellite />
       <GameCamera />
 
-      <EffectComposer multisampling={0}>
-        <Bloom
-          luminanceThreshold={0.15}
-          luminanceSmoothing={0.95}
-          intensity={1.8}
-          mipmapBlur
-          radius={0.85}
-        />
-        <ChromaticAberration
-          blendFunction={BlendFunction.NORMAL}
-          offset={chromaticOffset}
-          radialModulation
-          modulationOffset={0.5}
-        />
-        <Vignette eskil={false} offset={0.15} darkness={0.9} />
-      </EffectComposer>
+      <DeferredEffects />
     </>
   );
 }

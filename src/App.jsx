@@ -1,4 +1,4 @@
-import { useEffect, Suspense } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { AnimatePresence } from 'framer-motion';
 import SolarSystem from './components/scene/SolarSystem';
@@ -58,6 +58,7 @@ export default function App() {
   const clearSelection = useStore((s) => s.clearSelection);
   const closeLeaderboard = useStore((s) => s.closeLeaderboard);
   const closeLessonView = useStore((s) => s.closeLessonView);
+  const [sceneReady, setSceneReady] = useState(false);
 
   useEffect(() => {
     function handleKeyDown(e) {
@@ -74,33 +75,47 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeLessonView, clearSelection, closeLeaderboard, closeLessonView]);
 
+  const handleCreated = useCallback(({ gl }) => {
+    const canvas = gl.domElement;
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      console.warn('WebGL context lost — will attempt restore');
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      console.info('WebGL context restored');
+    });
+  }, []);
+
   return (
     <div style={{ width: '100vw', height: '100vh', background: '#000' }}>
-      <Suspense fallback={<LoadingScreen />}>
-        <Canvas
-          camera={{
-            position: CAMERA_OVERVIEW_POSITION,
-            fov: CAMERA_FOV,
-            near: 0.1,
-            far: 500,
-          }}
-          gl={{
-            antialias: true,
-            alpha: false,
-            powerPreference: 'high-performance',
-            toneMapping: 3,
-            toneMappingExposure: 1.0,
-          }}
-          dpr={[1, 2]}
-          style={{ position: 'absolute', inset: 0 }}
-          onPointerMissed={() => {
-            clearSelection();
-            closeLeaderboard();
-          }}
-        >
+      <Canvas
+        camera={{
+          position: CAMERA_OVERVIEW_POSITION,
+          fov: CAMERA_FOV,
+          near: 0.1,
+          far: 500,
+        }}
+        gl={{
+          antialias: true,
+          alpha: false,
+          powerPreference: 'high-performance',
+        }}
+        dpr={[1, 1.5]}
+        style={{ position: 'absolute', inset: 0 }}
+        onCreated={(state) => {
+          handleCreated(state);
+          setTimeout(() => setSceneReady(true), 300);
+        }}
+        onPointerMissed={() => {
+          clearSelection();
+          closeLeaderboard();
+        }}
+      >
+        <Suspense fallback={null}>
           <SolarSystem />
-        </Canvas>
-      </Suspense>
+        </Suspense>
+      </Canvas>
+      {!sceneReady && <LoadingScreen />}
 
       <HUD />
 
