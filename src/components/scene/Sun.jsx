@@ -102,7 +102,7 @@ void main() {
   color = mix(color, deepRed, smoothstep(0.3, 0.75, n1));
   color = mix(color, white, smoothstep(0.55, 1.0, turb) * 0.35);
   color = mix(color, baseColor * 1.5, 0.3);
-  color *= 1.3;
+  color *= 1.0;
 
   gl_FragColor = vec4(color, 1.0);
 }
@@ -130,7 +130,7 @@ void main() {
   float fresnel = pow(1.0 - dot(viewDir, vNormal), 3.0);
   float pulse = 0.9 + sin(uTime * 0.5) * 0.1;
   vec3 color = mix(vec3(1.0, 0.4, 0.0), vec3(1.0, 0.8, 0.2), fresnel);
-  gl_FragColor = vec4(color * 1.0, fresnel * 0.35 * pulse);
+  gl_FragColor = vec4(color * 0.8, fresnel * 0.25 * pulse);
 }
 `;
 
@@ -188,7 +188,7 @@ export default function Sun() {
     coronaMaterial.uniforms.uBrightness.value = brightnessRef.current;
 
     if (meshRef.current) meshRef.current.rotation.y = t * 0.01;
-    if (lightRef.current) lightRef.current.intensity = 80 + Math.sin(t * 0.5) * 10;
+    if (lightRef.current) lightRef.current.intensity = 80 + Math.sin(t * 0.5) * 5;
   });
 
   return (
@@ -198,36 +198,36 @@ export default function Sun() {
         position={[0, 0, 0]}
         intensity={80}
         color="#fff5e0"
-        decay={2}
+        decay={1.2}
       />
-      <pointLight position={[0, 0, 0]} intensity={15} color="#ff8800" decay={2} />
+      <pointLight position={[0, 0, 0]} intensity={25} color="#ff8800" decay={1.2} />
 
       <mesh ref={meshRef} material={sunMaterial}>
         <sphereGeometry args={[SUN_RADIUS, 64, 64]} />
       </mesh>
 
-      <mesh ref={coronaRef} material={coronaMaterial} scale={1.35}>
+      <mesh ref={coronaRef} material={coronaMaterial} scale={1.18}>
         <sphereGeometry args={[SUN_RADIUS, 64, 64]} />
       </mesh>
 
-      <mesh ref={glow1Ref} scale={1.6}>
+      <mesh ref={glow1Ref} scale={1.35}>
         <sphereGeometry args={[SUN_RADIUS, 32, 32]} />
         <meshBasicMaterial
           color="#ff6600"
           transparent
-          opacity={0.02}
+          opacity={0.015}
           toneMapped={false}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
       </mesh>
 
-      <mesh ref={glow2Ref} scale={2.2}>
+      <mesh ref={glow2Ref} scale={1.6}>
         <sphereGeometry args={[SUN_RADIUS, 32, 32]} />
         <meshBasicMaterial
           color="#ff4400"
           transparent
-          opacity={0.008}
+          opacity={0.006}
           toneMapped={false}
           blending={THREE.AdditiveBlending}
           depthWrite={false}

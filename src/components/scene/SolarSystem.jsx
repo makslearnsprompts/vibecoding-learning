@@ -60,7 +60,12 @@ function DeferredEffects() {
 export default function SolarSystem() {
   return (
     <>
-      <ambientLight intensity={0.12} color="#8899bb" />
+      <ambientLight intensity={0.4} color="#8899bb" />
+      <hemisphereLight
+        color="#b0c4ff"
+        groundColor="#332211"
+        intensity={0.5}
+      />
 
       <SpaceEnvironment />
       <Sun />

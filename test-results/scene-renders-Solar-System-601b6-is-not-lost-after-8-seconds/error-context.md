@@ -1,0 +1,50 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e3]:
+  - generic [ref=e5]:
+    - generic:
+      - generic:
+        - generic: "1"
+    - generic:
+      - generic:
+        - generic: "2"
+    - generic:
+      - generic:
+        - generic: "3"
+    - generic:
+      - generic:
+        - generic: "4"
+    - generic:
+      - generic:
+        - generic: "5"
+    - generic:
+      - generic:
+        - generic: "6"
+    - generic:
+      - generic:
+        - generic: "7"
+    - generic:
+      - generic:
+        - generic: Leaderboard
+  - generic:
+    - generic:
+      - heading "AI Academy" [level=1]
+      - paragraph: Click a planet to explore
+  - generic:
+    - generic:
+      - generic: W
+      - generic: A
+      - generic: S
+      - generic: D
+      - text: Move
+    - generic:
+      - generic: Q
+      - generic: E
+      - text: Up / Down
+    - generic: Drag to orbit
+    - generic: Scroll to zoom
+    - generic:
+      - generic: Shift
+      - text: Boost
+```

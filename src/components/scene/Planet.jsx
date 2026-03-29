@@ -40,10 +40,10 @@ function GenericPlanetMesh({ data, hovered, isSelected, locked, onSelect, onHove
         map={texture}
         emissiveMap={texture}
         emissive="#ffffff"
-        emissiveIntensity={locked ? 0.05 : 0.15}
+        emissiveIntensity={locked ? 0.1 : 0.3}
         bumpMap={texture}
         bumpScale={0.015}
-        roughness={0.85}
+        roughness={0.6}
         metalness={0.05}
       />
     </mesh>
@@ -88,15 +88,15 @@ function EarthMesh({ data, hovered, isSelected, locked, onSelect, onHover, onUnh
         onPointerOut={onUnhover}
       >
         <sphereGeometry args={[data.size, 64, 64]} />
-        <meshPhongMaterial
+        <meshStandardMaterial
           map={dayMap}
           emissiveMap={nightMap}
           emissive={new THREE.Color(locked ? 0x555544 : 0xffff88)}
-          emissiveIntensity={locked ? 0.8 : 2.0}
+          emissiveIntensity={locked ? 1.2 : 4.0}
           bumpMap={dayMap}
           bumpScale={0.02}
-          specular={new THREE.Color(0x333333)}
-          shininess={15}
+          roughness={0.6}
+          metalness={0.05}
           color={locked ? new THREE.Color('#888899') : undefined}
         />
       </mesh>

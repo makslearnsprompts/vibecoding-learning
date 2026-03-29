@@ -75,9 +75,9 @@ export default function GameCamera() {
       enableDamping
       dampingFactor={0.06}
       minDistance={1}
-      maxDistance={250}
+      maxDistance={125}
       rotateSpeed={0.5}
-      zoomSpeed={1.5}
+      zoomSpeed={0.8}
       panSpeed={0.8}
       enablePan
       maxPolarAngle={Math.PI * 0.95}
